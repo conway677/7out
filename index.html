@@ -37,6 +37,13 @@ html.retro #call,html.retro #bjsay{border-radius:0!important;background:#1a0a2ee
 html.retro .bjs{border-color:#ddc8f0!important;background:#5a3888!important}
 </style>
 <style>#navbar,#tabs,#pnew{display:none!important}#hud span:nth-of-type(3){display:none!important}#hud span{flex:1 1 0!important;overflow:hidden}#hud b{font-size:17px!important;overflow:hidden;text-overflow:ellipsis}#hud button{font-size:13px!important;padding:0 7px!important}#menu label:has(#pretro),#menu label:has(#pfelt),#menu label:has(#lfloor),#menu label:has(#lchips),#menu label:has(#ldice),#menu label:has(#plim),#menu label:has(#pm),#menu label:has(#pb),#menu label:has(#pcow){display:none!important}#menu h3:nth-of-type(1),#menu h3:nth-of-type(3){display:none}</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="seven-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seven Out">
+<meta name="theme-color" content="#1a0c22">
 </head>
 <body class="playing">
 <div id="upright" aria-live="polite">Turn your phone upright to keep playing.</div>
@@ -184,8 +191,8 @@ function autoBet(s,strat,m){if(strat==='me')return;
  takeOdds(s,m);
  if(strat==='molly'&&s.point&&!s.come&&Object.keys(s.cp).length<2&&s.bank>=s.min){s.come=s.min;s.bank=r2(s.bank-s.min)}}
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script src="three.min.js"></script>
+<script src="cannon.min.js"></script>
 <script>try{localStorage.setItem('seven-out-3d-retro','1')}catch(e){}
 // Seven Out's chips: values, which retro chip colour each borrows, and the label printed on it
 var SO_CHIPS={v:[500,1000,2500,5000,25000],c:{500:500,1000:5,2500:25,5000:10,25000:100},label:v=>v>=1000?(v/1000)+'K':String(v)};</script>
@@ -271,5 +278,6 @@ const ro=new ResizeObserver(()=>s&&line($('chart'),curve,s.start));ro.observe($(
 start({tab:'play'});
 }
 </script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
