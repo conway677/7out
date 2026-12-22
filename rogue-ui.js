@@ -31,7 +31,7 @@ var ROGUE = (() => {
   #rbar .bar{position:relative;height:20px;border:2px solid #3a2858;background:#000}#rbar .bar i{position:absolute;left:0;top:0;bottom:0;background:#5a2a8a}#rbar .bar i.ok{background:#1f7a3a}
   #rbar .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;text-shadow:1px 1px 0 #000}
   #rbar .items{display:flex;gap:4px;flex-wrap:wrap;align-items:center}#rbar .it{font-size:14px;padding:1px 5px;border:2px solid;background:#0a0612;min-height:0}
-  #rbar .lim{display:flex;gap:6px;font-size:14px;color:#a89cc0;flex-wrap:wrap}#rbar .lim b{color:#f2e8d0;font-weight:normal}
+  #rbar .lim{display:flex;gap:6px;font-size:14px;color:#a89cc0;flex-wrap:wrap}#rbar .lim b{color:#f2e8d0;font-weight:normal}#rbar .lim b.short{color:#ff6a7a}
   #rbar .ev{font-size:14px;background:#4a0f1c!important;border-color:#ff4a5a!important;color:#ff8a8a!important;padding:0 6px!important;min-height:22px!important}
   #rbar .lab{font-size:13px;color:#a89cc0;margin-right:2px}
   #rbar .it.c,#rsheet .it.c{background:#073a4a!important;border-color:#4ae0ff!important;color:#bff4ff!important}
@@ -93,7 +93,7 @@ var ROGUE = (() => {
     const b = el('div', 'bar'), top = q * 3, fill = el('i', p >= q ? 'ok' : ''); fill.style.width = Math.max(0, Math.min(100, p / top * 100)) + '%'; b.append(fill);
     for (const m of [1, 2]) { const t = el('b'); t.style.left = (m / 3 * 100) + '%'; b.append(t) }
     b.append(el('span', '', `PROFIT ${money(p)} / ${money(q)}${p >= 3 * q ? ' · 3x!' : p >= 2 * q ? ' · 2x!' : ''}`)); bar.append(b);
-    const lim = el('div', 'lim', `<span>MAX <b>${short(RC.tableMax(run, col))}</b></span><span>PROPS <b>${short(RC.propMax(run, col))}</b></span><span>2x quota: <b>+charm</b></span><span>3x: <b>+relic</b></span>`);
+    const lim = el('div', 'lim', `<span>MAX <b>${short(RC.tableMax(run, col))}</b></span><span>PROPS <b>${short(RC.propMax(run, col))}</b></span><span>RIDING <b id="rride">${short(RC.minRide(run, rd, s))}</b></span><span>2x: <b>+charm</b></span><span>3x: <b>+relic</b></span>`);
     const next = Object.entries(rd.events).filter(([r]) => +r > rd.n).sort((a, b) => a[0] - b[0])[0];
     if (next) lim.append(btn(`ROLL ${next[0]}: ${RC.TRICKS[next[1]][0].toUpperCase()} ⓘ`, 'ev', () => trick(next[1])));
     if (rd.craters.length) lim.append(btn(`GONE: ${rd.craters.join(', ')} ⓘ`, 'ev', () => trick('craters')));
@@ -115,7 +115,7 @@ var ROGUE = (() => {
     sheet('<h2>The felt tonight</h2><p class="dim">Gold spots pay you more; red ones work against you.</p>', sh => { for (const [k, xs] of Object.entries(G)) sh.append(el('div', 'box', `<b style="font-weight:normal;color:${xs.some(x => x[1]) ? '#ff8a8a' : '#ffd24a'}">${SPOT(k)}</b>${xs.map(([t, bad, src]) => `<div class="row"><span class="${bad ? 'neg' : 'price'}">${t}</span><span class="dim grow" style="text-align:right">${src}</span></div>`).join('')}`)) }) }
   function trick(k) { const [n, d] = RC.TRICKS[k]; sheet(`<h2>${n}</h2><p>${d}</p><p class="dim">Bribe cancels the next trick.</p>`) }
   function relicSheet() { sheet('<h2>Your relics</h2>', sh => { for (const k of run.relics) { const r = RC.RELICS[k]; sh.append(el('div', 'box', `<span class="tag">${r.tag}</span><b style="font-weight:normal;color:#ffd24a">${r.name}</b><div class="dim">${r.desc}</div>`)) } sh.append(el('p', 'dim', 'Spots they boost glow gold on the felt; spots working against you glow red.')) }) }
-  setInterval(() => { if (rd && !ending) { const s = S(), b = $('rpay'); if (b) b.hidden = !(RC.profit(rd, s) >= rd.quota && !s.point && !busy()) || !!rd.col.ride } }, 400);
+  setInterval(() => { if (rd && !ending) { const s = S(), b = $('rpay'); if (b) b.hidden = !(RC.profit(rd, s) >= rd.quota && !s.point && !busy()) || !!rd.col.ride; const r = $('rride'); if (r) { const need = RC.minRide(run, rd, s); r.textContent = short(need); r.classList.toggle('short', onPlay(s) < need) } } }, 400);
   function rules() {
     const c = rd.col; sheet(`<h2>${c.name}</h2><div class="dim">${c.rank}</div><p>${c.rule}</p><div class="lines box"><div><span>Quota (profit at this table)</span><span>${money(rd.quota)}</span></div><div><span>Rolls</span><span>${rd.N}</span></div><div><span>Table max</span><span>${money(RC.tableMax(run, c))}</span></div><div><span>Prop and field limit</span><span>${money(RC.propMax(run, c))}</span></div></div><div class="dim">Hit the quota and tap PAY UP whenever no point is on, or play out your rolls. Hit 2x the quota for a bonus charm, 3x for a bonus relic. Miss it and you're Marked; miss again and the run is over.</div>${tricksOf(c)}`, s => s.append(tableRules()));
   }
@@ -176,7 +176,7 @@ var ROGUE = (() => {
     if (h('sweet')) L.push(['pass', '6/8 BONUS']); if (h('outside')) L.push(['pass', '4/10 BONUS']); if (h('freeodds')) L.push(['pass', 'FREE ODDS']);
     if (h('barnone')) L.push(['dp', 'BAR 12 WINS']); if (h('snakeeyes')) L.push(['dp', '2·3 x2']); if (h('wally')) L.push(['dp', '7 +8%'], ['dc', '7 +8%']);
     if (h('fieldday')) L.push(['field', '+5 WINS']); if (h('horn')) ['p2', 'p3', 'p11', 'p12'].forEach(k => L.push([k, 'HORN+'])); if (h('redalert')) L.push(['any7', '6:1']);
-    src = col.name; if (col.hot) { const v = '+' + Math.round(col.hot * 100) + '%'; L.push(['field', v]); PR.forEach(k => L.push([k, v])) } if (col.hardBoost) HW.forEach(k => L.push([k, '+' + Math.round(col.hardBoost * 100) + '%'])); if (col.yo) L.push(['p11', 'JACKPOT'])
+    src = col.name; if (col.hot) { const v = (col.hot > 0 ? '+' : '') + Math.round(col.hot * 100) + '%', bad = col.hot < 0 ? 1 : 0; L.push(['field', v, bad]); PR.forEach(k => L.push([k, v, bad])) } if (col.noField) L.push(['field', 'NO BETS', 1]); if (col.hardBoost) HW.forEach(k => L.push([k, '+' + Math.round(col.hardBoost * 100) + '%'])); if (col.yo) L.push(['p11', 'JACKPOT'])
     if (col.evenOdds) L.push(['pass', 'ODDS 1:1', 1], ['dp', 'LAY 1:1', 1]); if (RC.cursed(run, 'cold')) { src = 'Cold Dice (curse)'; HW.forEach(k => L.push([k, 'COLD', 1])) }
     if (col.noPlace) { src = col.name; P.forEach(n => L.push(['p' + n, 'NO BETS', 1])) } if (col.noHard) { src = col.name; HW.forEach(k => L.push([k, 'NO BETS', 1])) } if (col.noProps) { src = col.name; PR.forEach(k => L.push([k, 'NO BETS', 1])); L.push(['field', 'NO BETS', 1]) }
     return L;
@@ -224,7 +224,7 @@ var ROGUE = (() => {
     limit: (s, k, zn) => rd ? RC.limit(run, rd, k, zn) : { max: 25000, name: 'table max' },
     gate: (s, k, n, zn) => { if (!ro.hidden) return 'Finish up off the table first.'; if (ending) return 'This table is done.'; return RC.gate(run, rd, s, k, n) },
     canThrow: s => { if (!rd || !ro.hidden || ending) return false; if (rd.n >= rd.N) { PLAY._.say('No rolls left at this table'); return false }
-      if (rd.col.ride) { const need = RC.tableMax(run, rd.col) / 2; if (onPlay(s) < need && s.bank >= need - onPlay(s)) { PLAY._.say(rd.col.name + ' wants at least ' + money(need) + ' riding on every roll'); return false } } return true },
+      const need = RC.minRide(run, rd, s); if (onPlay(s) < need && s.bank >= need - onPlay(s)) { PLAY._.say((rd.col.ride ? rd.col.name + ' wants' : 'The table needs') + ' at least ' + money(need) + ' riding to throw (4% of your bankroll)'); return false } return true },
     // nobody leaves early: bets that went through a roll stay up
     ride: (s, k) => { if (!rd || !rd.col.ride || !rd.held) return null; if (k === '*' ? Object.values(rd.held).some(v => v > 0) : rd.held[k] > 0) return rd.col.name + " doesn't let you take bets down"; return null },
     pick: s => { if (!rd) return null; cur = RC.pick(run, rd, s); RC.before(run, rd, s, cur.rigged); if (cur.rigged) PLAY._.say('Rigged roll: props and field are off'); return cur.d },
@@ -239,7 +239,7 @@ var ROGUE = (() => {
 
   // ---------- flow ----------
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ run, rd: rd ? Object.assign({}, rd, { col: null, colId: rd.col.id }) : null, s: rd ? S() : null })) } catch (e) { } }
-  function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && o.run && !o.run.over ? o : null } catch (e) { return null } }
+  function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && o.run && !o.run.over && o.run.map ? o : null } catch (e) { return null } }
   // ---------- the story ----------
   const N = (s, t, who, title) => ({ s, t, who, title });
   const INTRO = [
@@ -272,6 +272,7 @@ var ROGUE = (() => {
   };
   // what each collector says when you sit down, and when you pay them
   const HELLO = {
+    mikey: ['street', '"Shine? No? Then sit. And stay off my field, I just waxed it."'],
     joey: ['street', '"Lenny\'s guy! Sit, sit. Field\'s been friendly tonight. Don\'t tell nobody."'],
     tommy: ['street', '"They call me Knuckles. Guess why." He cracks them, one at a time.'],
     sid: ['diner', '"Every bet\'s a bet, kid. And every bet pays the house a little something."'],
@@ -303,7 +304,7 @@ var ROGUE = (() => {
     carmine: ['office', '"Everybody pays retail at my table. Everybody but me."'],
     don: ['office', '"Sit. Lenny tells me you never miss. Lenny tells me a lot of things."']
   };
-  const BYE = { joey: '"Atta boy."', tommy: '"Next time I won\'t ask nice."', sid: '"Pleasure. Minus the vig."', gino: '"Huh. You read the stick."', tony: '"Big night. Big man."', rocco: 'Rocco puts the 7 back in his pocket.', dottie: '"Bye, hon! Come back!"', sam: '"Jackpot."', eye: 'The speaker clicks off.', starla: '"Darling, you were divine."', count: '"The numbers don\'t lie. Shame."', crew: '"Watch the floor on the way out."', rudy: '"I\'ll bring the car around."', nonna: '"Take a cannoli for the road."', cleaner: 'He peels off the gloves.', sonny: '"Full price. Respect."', widow: '"My brother will be pleased. I am not."', feld: '"The books balance. For now."', sal: '"Pleasure doin\' business. Vinnie, get the car."', nicky: '"Nice and easy. That\'s how I like it."', paulie: '"Huh. You\'re tougher than you look. Not much, but tougher."', frankie: '"Paid. Paid. You might last, kid. You might last."', lou: '"You were on fire, baby! Come see me in the lounge."', pinch: '"The ledger balances. I find that very... satisfying."', dutch: '"Clean hands. I\'ll be watching them."', vance: '"Mind your step on the way out."', twins: '"Say hi to June for us." "We\'ll say hi ourselves."', counsel: '"The Don values people who keep their word."', carmine: '"Full price. Huh. Nobody pays me full price."', don: '"Well."' };
+  const BYE = { mikey: '"Come back with dirty shoes."', joey: '"Atta boy."', tommy: '"Next time I won\'t ask nice."', sid: '"Pleasure. Minus the vig."', gino: '"Huh. You read the stick."', tony: '"Big night. Big man."', rocco: 'Rocco puts the 7 back in his pocket.', dottie: '"Bye, hon! Come back!"', sam: '"Jackpot."', eye: 'The speaker clicks off.', starla: '"Darling, you were divine."', count: '"The numbers don\'t lie. Shame."', crew: '"Watch the floor on the way out."', rudy: '"I\'ll bring the car around."', nonna: '"Take a cannoli for the road."', cleaner: 'He peels off the gloves.', sonny: '"Full price. Respect."', widow: '"My brother will be pleased. I am not."', feld: '"The books balance. For now."', sal: '"Pleasure doin\' business. Vinnie, get the car."', nicky: '"Nice and easy. That\'s how I like it."', paulie: '"Huh. You\'re tougher than you look. Not much, but tougher."', frankie: '"Paid. Paid. You might last, kid. You might last."', lou: '"You were on fire, baby! Come see me in the lounge."', pinch: '"The ledger balances. I find that very... satisfying."', dutch: '"Clean hands. I\'ll be watching them."', vance: '"Mind your step on the way out."', twins: '"Say hi to June for us." "We\'ll say hi ourselves."', counsel: '"The Don values people who keep their word."', carmine: '"Full price. Huh. Nobody pays me full price."', don: '"Well."' };
   const SPEAK = { june: ['June', '#ff9ac0'], lenny: ['Lenny Sacco', '#ffb070'], you: ['You', '#8ad0ff'] };
   function speaker(who) {
     if (!who) return {}; if (SPEAK[who]) return { name: SPEAK[who][0], color: SPEAK[who][1], face: FACES[who] };
@@ -357,6 +358,7 @@ var ROGUE = (() => {
       w.append(el('div', 'dim center', `ACT ${run.act} · ${['', 'THE STREET', 'THE HOUSE', 'THE FAMILY'][run.act]} · BANK ${money(run.bank)}`), el('h2', 'center', 'Where to?'));
       const heat = RC.heatOf(run); if (heat > 1.001) w.append(el('div', 'neg center', `Word's out about you: quotas +${Math.round((heat - 1) * 100)}%`));
       if (run.extra) w.append(el('div', 'neg center', money(run.extra) + ' goes on top of your next quota.'));
+      for (const q of run.quests || []) w.append(el('div', 'box price center', `QUEST: ${q.name}. ${q.desc}${q.left ? ` (${q.left} table${q.left === 1 ? '' : 's'} left)` : ''}`));
       const regs = run.regs; w.append(el('div', 'dim center', regs < 3 ? `Collectors get tougher after 3. Faced this act: ${regs}` : 'The easy collectors are gone. From here on they\'re hard.'));
       const box = el('div'), RH = 84, H = (RC.ROWS + 1) * RH + 40; box.style.cssText = `position:relative;height:${H}px;margin:10px 0;background:radial-gradient(circle at 50% 40%,#1e1232,#0d0716);border:3px solid #3a2858`;
       const X = n => n.id === 'boss' ? 50 : 8 + n.c * (84 / (RC.COLS - 1)), Y = n => H - 50 - n.r * RH;
@@ -389,12 +391,14 @@ var ROGUE = (() => {
   }
   // a ? room
   function eventScreen(e) {
-    const draw = (result) => screen(w => {
+    const draw = (res) => screen(w => { const stay = res && typeof res === 'object' && res.stay, result = res && typeof res === 'object' ? res.t : res;
       const sc = el('div'); sc.style.cssText = 'border:3px solid #3a2858;box-shadow:4px 4px 0 #000;margin-bottom:10px'; w.append(sc); STORY.mount(sc, e.scene);
       w.append(el('h2', '', e.title), el('p', '', result || e.text));
-      if (result) { w.append(el('div', 'dim', `Bank ${money(run.bank)} · ${run.charms.length} charm${run.charms.length === 1 ? '' : 's'} · ${run.relics.length} relic${run.relics.length === 1 ? '' : 's'}${run.curses.length ? ' · curses: ' + run.curses.map(k => RC.CURSES[k].name).join(', ') : ''}`)); w.append(btn('Continue', 'go', () => { if (run.bank < RC.MIN) { run.over = 'broke'; return end() } mapScreen() })); return }
+      if (result && !stay) { w.append(el('div', 'dim', `Bank ${money(run.bank)} · ${run.charms.length} charm${run.charms.length === 1 ? '' : 's'} · ${run.relics.length} relic${run.relics.length === 1 ? '' : 's'}${run.curses.length ? ' · curses: ' + run.curses.map(k => RC.CURSES[k].name).join(', ') : ''}`)); w.append(btn('Continue', 'go', () => { if (run.bank < RC.MIN) { run.over = 'broke'; return end() } mapScreen() })); return }
+      if (stay) w.append(el('div', 'dim', `Bank ${money(run.bank)}`));
       for (const c of e.choices) { const ok = c.can ? c.can(run) : true, d = el('div', 'box card'); d.innerHTML = `<div class="t"><b style="font-weight:normal;color:#ffd24a">${c.label}</b><div class="dim" style="margin-top:4px">${c.desc(run)}</div>${ok === true ? '' : `<div class="neg" style="margin-top:4px">${ok}</div>`}</div>`;
         const b = btn('Choose', ok === true ? 'gold' : '', () => { if (ok !== true) return toast(ok); const r = c.go(run); SFX.magic(); save(); draw(r) }); d.append(b); w.append(d) }
+      if (!e.choices.some(c => !c.can || c.can(run) === true)) w.append(btn('Leave', 'go', mapScreen));
     }); draw();
   }
   // Room 412: one thing, then back out
@@ -404,9 +408,9 @@ var ROGUE = (() => {
       w.append(el('h2', '', 'Room 412'), el('p', '', 'Visiting hours end at nine. You have time for one thing.'));
       const opt = (title, desc, ok, go) => { const d = el('div', 'box card', `<div class="t"><b style="font-weight:normal">${title}</b><div class="dim">${desc}</div></div>`); d.append(btn('Do it', ok === true ? 'gold' : '', () => { if (ok !== true) return toast(ok); go(); save(); mapScreen() })); w.append(d) };
       const marked = run.curses.includes('marked');
-      opt('Sit with her', `Lifts a curse${marked ? ' (Marked first)' : ''}.`, run.curses.length ? true : 'You have no curses.', () => { const k = marked ? 'marked' : run.curses[run.curses.length - 1]; run.curses.splice(run.curses.indexOf(k), 1); SFX.magic(); toast(RC.CURSES[k].name + ' lifted.') });
-      opt('Lie low', 'Sleep in the chair. Things cool off: reputation -1 (quotas come down).', (run.rep || 0) > 0 ? true : 'Nobody is talking about you yet.', () => { run.rep--; SFX.magic(); toast('Things cool off.') });
-      const cost = RC.MAX[run.act];
+      const lc = run.curses.filter(c => c !== 'package'); opt('Sit with her', `Lifts a curse${marked ? ' (Marked first)' : ''}.`, lc.length ? true : 'You have no curses she can lift.', () => { const k = marked ? 'marked' : lc[lc.length - 1]; run.curses.splice(run.curses.indexOf(k), 1); SFX.magic(); toast(RC.CURSES[k].name + ' lifted.') });
+      opt('Lie low', `Sleep in the chair. Things cool off: reputation -2 (quotas ${Math.round((RC.heatOf(run) - RC.heatOf(Object.assign({}, run, { rep: Math.max(0, (run.rep || 0) - 2) }))) * 100)}% lower).`, (run.rep || 0) > 0 ? true : 'Nobody is talking about you yet.', () => { run.rep = Math.max(0, run.rep - 2); SFX.magic(); toast('Things cool off.') });
+      const cost = RC.priceOf(run, 2.5, run.act);
       if (!RC.has(run, 'photo')) opt(`Pay toward her bills (${money(cost)})`, `She gives you a photo for your wallet. <span class="price">June's Photo</span>: ${RC.RELICS.photo.desc}`, run.bank >= cost ? true : "You don't have it.", () => { run.bank -= cost; run.relics.push('photo'); SFX.coin() });
       else opt(`Bring her flowers (${money(cost / 2)})`, 'She tucks a charm in your pocket. A random charm.', run.bank >= cost / 2 && run.charms.length < RC.slots(run) ? true : 'No money or no room for a charm.', () => { run.bank -= cost / 2; const ks = Object.keys(RC.CHARMS).filter(k => !run.locked.includes(k) && k !== 'advance' && k !== 'iou'); const k = ks[Math.floor(Math.random() * ks.length)]; run.charms.push(k); toast('June gives you ' + RC.CHARMS[k].name + '.') });
       w.append(btn('Just go', '', mapScreen));
@@ -437,6 +441,7 @@ var ROGUE = (() => {
       else if (out.missed) { SFX.curse(); w.append(el('h2', 'center neg', 'Missed'), el('p', '', `${col.name} writes something in a little book. You're Marked. ${money(run.extra)} goes on top of your next quota. Miss again and it's over.`)) }
       if (run.over) return w.append(btn('Continue', 'go', end));
       if (out.rep) w.append(el('div', 'box neg center', out.rep > 1 ? 'You barely broke a sweat. Word gets around: later quotas go up.' : 'Quick work. People are starting to talk: later quotas go up a little.'));
+      if (out.quest) w.append(el('div', 'box price center', out.quest));
       if (out.cash) w.append(el('div', 'box center', `<span class="price">+${money(out.cash)}</span> for beating ${col.tier === 'boss' ? 'the boss' : col.tier === 'elite' ? 'an elite' : 'the table'}`));
       if (out.bonus) w.append(el('div', 'box price center', out.bonus === 'relic' ? '3x the quota! A bonus relic on top.' : '2x the quota! A bonus charm on top.'));
       w.append(btn('Continue', 'go', () => out.paid && !out.ring ? rewardScreen(reward, col.act, stage, out.bonus, out.newAct) : afterReward(stage, out.newAct)));
@@ -466,13 +471,15 @@ var ROGUE = (() => {
     }));
   }
   function backRoom() {
+    const got = RC.deliver(run); if (got) { SFX.paid(); sheet(`<h2>Delivered</h2><p>${got}</p>`) }
     save(); const shp = RC.shop(run), sold = new Set();
     const draw = () => screen(w => {
       w.append(el('h2', '', "Lenny's back room"), el('div', 'row', `<span class="dim grow">"Little something for the road?"</span><span class="price">${money(run.bank)}</span>`));
       for (const it of [...shp.charms, ...shp.relics]) it.cost = RC.priceOf(run, it.base, shp.act); shp.cleanse = RC.priceOf(run, .8, shp.act); // prices follow the Comp Card the moment you buy it
       for (const it of [...shp.charms, ...shp.relics]) { if (sold.has(it)) continue; const full = it.type === 'charm' && it.k !== 'advance' && run.charms.length >= RC.slots(run); w.append(itemCard(it, btn(full ? 'Full' : it.cost ? money(it.cost) : 'Free', 'gold', () => { if (full) return toast('Your charm slots are full.'); if (run.bank < it.cost) return toast("You can't cover it."); run.bank -= it.cost; if (it.k === 'advance') { run.bank += 2 * RC.MAX[shp.act]; run.extra += 2.5 * RC.MAX[shp.act]; toast(money(2 * RC.MAX[shp.act]) + ' now. ' + money(2.5 * RC.MAX[shp.act]) + ' on your next quota.') } else take(it); sold.add(it); SFX.buy(); save(); draw() }))) }
+      if ((run.rep || 0) > 0 && !shp.greased) { const c = RC.priceOf(run, 1.2, shp.act), d = el('div', 'box card', `<div class="t"><b style="font-weight:normal">Grease the floor men</b><div class="dim">They stop talking about you: reputation -1 (quotas ${Math.round((RC.heatOf(run) - RC.heatOf(Object.assign({}, run, { rep: run.rep - 1 }))) * 100)}% lower). Once per visit.</div></div>`); d.append(btn(money(c), 'gold', () => { if (run.bank < c) return toast("You can't cover it."); run.bank -= c; run.rep--; shp.greased = 1; SFX.buy(); save(); draw() })); w.append(d) }
       if (run.charms.length) { const d = el('div', 'box', `<b style="font-weight:normal">Sell a charm</b><div class="dim">Lenny buys them back at half price.</div>`), o = el('div', 'opts'); run.charms.forEach((k, i) => { const v = RC.sellPrice(run, k); o.append(btn(`${RC.CHARMS[k].name} · ${v ? money(v) : 'nothing'}`, 'it c', () => { run.charms.splice(i, 1); run.bank += v; SFX.coin(); toast('Sold ' + RC.CHARMS[k].name + (v ? ' for ' + money(v) : '')); save(); draw() })) }); d.append(o); w.append(d) }
-      if (run.curses.length) { const d = el('div', 'box', `<b style="font-weight:normal">The chapel next door</b><div class="dim">Father Ray lifts one curse for ${money(shp.cleanse)}.</div>`); const o = el('div', 'opts'); for (const k of run.curses) o.append(btn(RC.CURSES[k].name, '', () => { if (run.bank < shp.cleanse) return toast("You can't cover it."); run.bank -= shp.cleanse; run.curses.splice(run.curses.indexOf(k), 1); SFX.magic(); save(); draw() })); d.append(o); w.append(d) }
+      if (run.curses.some(c => c !== 'package')) { const d = el('div', 'box', `<b style="font-weight:normal">The chapel next door</b><div class="dim">Father Ray lifts one curse for ${money(shp.cleanse)}.</div>`); const o = el('div', 'opts'); for (const k of run.curses.filter(c => c !== 'package')) o.append(btn(RC.CURSES[k].name, '', () => { if (run.bank < shp.cleanse) return toast("You can't cover it."); run.bank -= shp.cleanse; run.curses.splice(run.curses.indexOf(k), 1); SFX.magic(); save(); draw() })); d.append(o); w.append(d) }
       w.append(btn('Back to the map', 'go', mapScreen));
     }); draw();
   }

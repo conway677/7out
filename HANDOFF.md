@@ -58,3 +58,13 @@ Craps roguelike on the 3D retro table from Conway's craps app. Separate artifact
 - Room 412 is now the rest stop: one choice (lift a curse incl. Marked, lie low: rep -1, pay bills for June's Photo or flowers for a charm). Back room = shop node only.
 - UI: mapScreen/enter/preview/eventScreen/restSite in rogue-ui.js; STORY.mount for event scenes. HUD: Session hidden, money shortened ($54.5K). Felt labels larger (one tag + count badge), BOOSTS sheet, and the bet message names the boosts on that spot (ROGUE.note).
 - Balance (sim walks random paths; bot picks random relics): win line ~19%, place ~22%, hard ~20%, don't ~12%. Pay rates: act-1 easy ~86-92%, hard ~62%, elite ~55%, boss ~60%. Seeking elites doesn't change win rate (risk = reward).
+
+## Round 7 changes (Dec 22)
+- Riding minimum (RC.minRide): 4% of your bankroll (bank + chips on the felt) must be riding to throw, at least the table minimum, at most 3 table maxes; boss "nobody leaves early" tables need at least half a table max. Shown as RIDING in the bar (red when short).
+- Money scales with you: RC.unitOf = max(act table max, 5% of bank). Shop prices, sell prices, the grease service, June's Photo (2.5 units) and every ? event's costs and payouts use it.
+- Hardways have their own limit (half the table max). Markup, Jackpot, Hot Hand, Lucky Coin and a table's multipliers only apply to line, odds and place wins.
+- Heat: new act = reputation -1; Room 412 "Lie low" = -2; back room "Grease the floor men" = -1 (1.2 units, once per visit).
+- Map: 7 paths plus extra cross-links (~14 forks per act), shops weighted 16 and at least 2 per act.
+- Friendly collectors are rare (PEOPLE.rare weight .25: Joey, Lucky Lou, Nonna). Slot Sam now cuts props/field 25%, Dottie is a short table, new neutral Mikey Shoes (no field bets).
+- Events can stay open ({ t, stay }): The Claw Machine, The Safe Upstairs, The Pigeon Man. Quests (run.quests): Vito's Package (curse 'package', -1 roll per table, unliftable; delivered at a back room next act for a relic + 3 maxes via RC.deliver) and The High Roller's Marker (2x a quota within 2 tables this act, or a curse). Every event has a way out.
+- QS .73. Sim (random path, random relics): line ~23%, place ~25%, hard ~23%, don't ~17%.

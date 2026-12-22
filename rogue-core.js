@@ -6,7 +6,7 @@ var RC = (() => {
   const R = () => Math.random(), any = a => a[Math.floor(R() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
   const r2 = x => Math.round(x * 100) / 100, r500 = x => Math.round(x / 500) * 500;
-  const START = 50000, MIN = 500, MAX = [0, 2500, 5000, 10000], PROP_SHARE = .2, QS = +(typeof process !== 'undefined' && process.env.QS || .7); // QS: quota scale, for tuning
+  const START = 50000, MIN = 500, MAX = [0, 2500, 5000, 10000], PROP_SHARE = .2, QS = +(typeof process !== 'undefined' && process.env.QS || .73); // QS: quota scale, for tuning
 
   // ---------- the people ----------
   // quota is in table maxes (M) for that act; ev: tricks on roll numbers
@@ -16,7 +16,8 @@ var RC = (() => {
     // act 1: the street
     sal: { name: 'Sal & Vinnie', rank: 'Associates', act: 1, q: 1.7, rolls: 15, tier: 'easy', face: { hat: 'cap', skin: 2 }, rule: 'No tricks. Just make the money.' },
     nicky: { name: 'Nicky Dimes', rank: 'Loan runner', act: 1, q: 1.1, rolls: 12, tier: 'easy', face: { hat: 'cap', skin: 0, glasses: 1 }, rule: 'Small stakes: the table max is halved, and his quota is small.', maxMul: .5 },
-    joey: { name: 'Joey Bagels', rank: 'Numbers runner', act: 1, q: 1.6, rolls: 14, tier: 'easy', face: { skin: 1, hair: 1 }, rule: 'Friendly table: the field and props pay 25% more.', hot: .25 },
+    joey: { name: 'Joey Bagels', rank: 'Numbers runner', act: 1, q: 1.6, rolls: 14, tier: 'easy', face: { skin: 1, hair: 1 }, rule: 'A rare friendly table: the field and props pay 25% more.', hot: .25, rare: .25 },
+    mikey: { name: 'Mikey Shoes', rank: 'Shoeshine', act: 1, q: 1.6, rolls: 14, tier: 'easy', face: { skin: 2, hat: 'cap', stache: 1 }, rule: 'Hates the field: no field bets at his table.', noField: 1 },
     paulie: { name: 'Big Paulie', rank: 'Soldier', act: 1, q: 2.5, rolls: 15, tier: 'hard', face: { skin: 1, stache: 1, big: 1 }, rule: 'Shakedown: takes 20% of any roll you win big on (half a table max or more).', shake: .2 },
     tommy: { name: 'Tommy Knuckles', rank: 'Muscle', act: 1, q: 2.4, rolls: 15, tier: 'hard', face: { skin: 2, big: 1, scar: 1 }, rule: 'Cursed dice on rolls 4, 8 and 12.', ev: { 4: 'cursed', 8: 'cursed', 12: 'cursed' } },
     sid: { name: 'Sid the Bookie', rank: 'Bookmaker', act: 1, q: 2.4, rolls: 15, tier: 'hard', face: { glasses: 1, bald: 1, skin: 1 }, rule: 'The vig: he takes 10% of every roll you win.', tax: .1 },
@@ -25,9 +26,9 @@ var RC = (() => {
     rocco: { name: 'Rocco Ice', rank: 'Hitman', act: 1, q: 3.3, rolls: 16, tier: 'elite', face: { hat: 'fedora', skin: 0, scar: 1 }, rule: 'Ice cold: every 7 rolled costs you a quarter of the table max.', sevenTax: .25 },
     frankie: { name: 'Frankie Two-Times', rank: 'Capo', act: 1, q: 3.4, rolls: 16, tier: 'boss', face: { hat: 'fedora', skin: 0, stache: 1 }, rule: 'Cursed dice on rolls 5 and 10.', ev: { 5: 'cursed', 10: 'cursed' } },
     // act 2: the house
-    lou: { name: 'Lucky Lou', rank: 'Lounge singer', act: 2, q: 2.1, rolls: 15, tier: 'easy', face: { skin: 2, hair: 1 }, rule: 'Hot table: the field and props pay 50% more.', hot: .5 },
-    dottie: { name: 'Dealer Dottie', rank: 'Stickwoman', act: 2, q: 2.0, rolls: 17, tier: 'easy', face: { skin: 0, hair: 1, glasses: 1 }, rule: 'A friendly stick: no tricks, and two extra rolls.' },
-    sam: { name: 'Slot Sam', rank: 'Slot tech', act: 2, q: 2.1, rolls: 15, tier: 'easy', face: { hat: 'cap', skin: 1 }, rule: 'Jackpot night: every 11 rolled pays you a quarter of the table max.', yo: .25 },
+    lou: { name: 'Lucky Lou', rank: 'Lounge singer', act: 2, q: 2.1, rolls: 15, tier: 'easy', face: { skin: 2, hair: 1 }, rule: 'A rare hot table: the field and props pay 50% more.', hot: .5, rare: .25 },
+    dottie: { name: 'Dealer Dottie', rank: 'Stickwoman', act: 2, q: 1.8, rolls: 13, tier: 'easy', face: { skin: 0, hair: 1, glasses: 1 }, rule: 'A fast stick: no tricks, two fewer rolls, a smaller quota.' },
+    sam: { name: 'Slot Sam', rank: 'Slot tech', act: 2, q: 2.1, rolls: 15, tier: 'easy', face: { hat: 'cap', skin: 1 }, rule: 'On tilt: the field and props pay 25% less.', hot: -.25 },
     pinch: { name: 'Mr. Pinch', rank: 'Casino accountant', act: 2, q: 3.0, rolls: 15, tier: 'hard', face: { glasses: 1, bald: 1 }, rule: 'Cooked books: odds and lay odds pay even money.', evenOdds: 1 },
     dutch: { name: 'Dutch', rank: 'Pit boss', act: 2, q: 3.0, rolls: 15, tier: 'hard', face: { skin: 1, stache: 2 }, rule: 'The cane on rolls 4, 8 and 12.', ev: { 4: 'cane', 8: 'cane', 12: 'cane' } },
     eye: { name: 'The Eye', rank: 'Surveillance', act: 2, q: 3.0, rolls: 15, tier: 'hard', face: { glasses: 1, skin: 0, grey: 1 }, rule: 'Watching: no props or field, and cursed dice on roll 7.', noProps: 1, ev: { 7: 'cursed' } },
@@ -38,7 +39,7 @@ var RC = (() => {
     // act 3: the family
     twins: { name: 'The Twins', rank: 'Enforcers', act: 3, q: 2.5, rolls: 15, tier: 'easy', face: { hat: 'cap', skin: 1, stache: 1 }, rule: 'Cursed dice on roll 6, the cane on roll 11.', ev: { 6: 'cursed', 11: 'cane' } },
     rudy: { name: 'Rudy', rank: 'Chauffeur', act: 3, q: 2.3, rolls: 15, tier: 'easy', face: { hat: 'cap', skin: 0, glasses: 1 }, rule: 'No tricks. Just a long drive.' },
-    nonna: { name: 'Nonna', rank: "The Don's mother", act: 3, q: 2.4, rolls: 16, tier: 'easy', face: { grey: 1, hair: 1, glasses: 1 }, rule: 'She feeds you: hardways pay 25% more.', hardBoost: .25 },
+    nonna: { name: 'Nonna', rank: "The Don's mother", act: 3, q: 2.4, rolls: 16, tier: 'easy', face: { grey: 1, hair: 1, glasses: 1 }, rule: 'A rare treat. She feeds you: hardways pay 25% more.', hardBoost: .25, rare: .25 },
     counsel: { name: 'The Counselor', rank: 'Consigliere', act: 3, q: 2.8, rolls: 15, tier: 'hard', face: { hat: 'fedora', glasses: 1, grey: 1 }, rule: 'A bargain to start, and double or nothing on roll 8.', bargain: 1, ev: { 8: 'double' } },
     carmine: { name: 'Carmine', rank: 'Underboss', act: 3, q: 2.8, rolls: 15, tier: 'hard', face: { hat: 'fedora', skin: 1, stache: 1, scar: 1 }, rule: 'Short pay: every win pays 25% less.', shortPay: .25 },
     cleaner: { name: 'The Cleaner', rank: 'Fixer', act: 3, q: 2.8, rolls: 15, tier: 'hard', face: { bald: 1, skin: 0 }, rule: 'Wipes the table on rolls 5 and 10: your place bets come down, and he keeps half.', ev: { 5: 'wipe', 10: 'wipe' } },
@@ -70,8 +71,8 @@ var RC = (() => {
     nudge: { name: 'Nudge', cost: 1.3, when: 'armed', desc: 'If your next roll loses money, one die tips a pip to the best result.' },
     second: { name: 'Second Chance', cost: 0.8, when: 'armed', desc: 'If your next roll loses money, it is rolled again once.' },
     freeze: { name: 'Freeze', cost: 0.3, when: 'pre', desc: "Your next roll doesn't use up one of your rolls." },
-    markup: { name: 'Markup', cost: 0.8, when: 'pre', desc: 'Wins on your next roll pay double (not props or field).' },
-    jackpot: { name: 'Jackpot', cost: 0.9, when: 'pre', desc: 'Wins on your next roll pay 1.5x, 2x or 3x (not props or field).' },
+    markup: { name: 'Markup', cost: 0.8, when: 'pre', desc: 'Line, odds and place wins on your next roll pay double.' },
+    jackpot: { name: 'Jackpot', cost: 0.9, when: 'pre', desc: 'Line, odds and place wins on your next roll pay 1.5x, 2x or 3x.' },
     mirror: { name: 'Mirror', cost: 1.8, when: 'armed', desc: 'The next time your line bets lose (pass, come, don\'t, and their odds), they come back instead.' },
     bribe: { name: 'Bribe', cost: 0.6, when: 'armed', desc: "Cancels the collector's next trick." },
     paint: { name: 'Paint the Felt', cost: 0.45, when: 'pre', pickNum: 1, desc: "Pick a number. Next roll every place bet counts as that number, and a 7 doesn't take them down." },
@@ -80,7 +81,7 @@ var RC = (() => {
     // unlocked over loops
     holy: { name: 'Holy Water', cost: 0.6, when: 'now', desc: 'Lifts your newest curse (not Marked).' },
     quick: { name: 'Extra Roll', cost: 0.5, when: 'now', desc: '+2 rolls at this table.' },
-    hot: { name: 'Hot Hand', cost: 0.9, when: 'pre', desc: 'Your next 3 rolls: wins pay 50% more (not props or field).' },
+    hot: { name: 'Hot Hand', cost: 0.9, when: 'pre', desc: 'Your next 3 rolls: line, odds and place wins pay 50% more.' },
     crowd: { name: 'Crowd Pleaser', cost: 0.45, when: 'armed', desc: 'The next point you make also pays you a full table max.' },
     payoff: { name: 'Payoff', cost: 0.4, when: 'now', desc: "This table's quota drops by 20%." },
     hold7: { name: 'Hold the Seven', cost: 1.0, when: 'pre', rig: 1, desc: "Your next roll can't be a 7. Props and field are off." },
@@ -119,7 +120,7 @@ var RC = (() => {
     tongue: { name: 'Silver Tongue', tag: 'Any', cost: 0.7, desc: 'Every quota is 15% smaller.' },
     comp: { name: 'Comp Card', tag: 'Any', cost: .5, desc: 'The back room is 25% off.' },
     wallet: { name: 'Fat Wallet', tag: 'Any', cost: .6, desc: '+1 charm slot.' },
-    coin: { name: 'Lucky Coin', tag: 'Any', cost: 1.3, desc: '1 in 8 winning rolls pay double (not props or field).' },
+    coin: { name: 'Lucky Coin', tag: 'Any', cost: 1.3, desc: '1 in 8 winning rolls pay double (line, odds and place bets).' },
     ledger: { name: "Lenny's Ledger", tag: 'Any', cost: .7, desc: 'After each table, earn 5% interest on your bank (up to half a table max).' },
     tally: { name: 'Tally Marks', tag: 'Any', cost: 1.3, desc: 'Every collector you pay adds +4% to all your wins for the rest of the run.' },
     // ---- unlocked over loops ----
@@ -172,7 +173,8 @@ var RC = (() => {
     cold: { name: 'Cold Dice', desc: 'Hardways never hit.' },
     jinx: { name: 'Jinxed', desc: 'Your first roll at every table is cursed: rolled twice, the worse one counts.' },
     shakes: { name: 'The Shakes', desc: 'Two fewer rolls at every table.' },
-    greedy: { name: 'Interest Hike', desc: 'Every quota is 15% bigger.' }
+    greedy: { name: 'Interest Hike', desc: 'Every quota is 15% bigger.' },
+    package: { name: "Vito's Package", desc: "Something heavy in your coat: 1 fewer roll at every table. Nothing lifts it. Deliver it to Lenny's back room in the next act." }
   };
   const BAD = ['audit', 'heat', 'cold', 'jinx', 'shakes', 'greedy'];
 
@@ -186,14 +188,14 @@ var RC = (() => {
   const buildRelics = run => run.relics.filter(k => k !== 'ring' && k !== 'photo').length;
   const heatOf = run => Math.min(1.6, has(run, 'rapport') ? 1 + .04 * (run.rep || 0) : 1 + .08 * (run.rep || 0) + .03 * Math.max(0, buildRelics(run) - 3));
   const quotaOf = (run, col) => r500((col.q * QS * MAX[col.act] * heatOf(run) * (has(run, 'highroller') ? 1.1 : 1) * (has(run, 'tongue') ? .85 : 1) * (cursed(run, 'greedy') ? 1.15 : 1)) + run.extra);
-  const rollsOf = (run, col) => col.rolls + (run.actRolls || 0) + (has(run, 'watch') ? 2 : 0) + (has(run, 'club') ? 1 : 0) - (cursed(run, 'shakes') ? 2 : 0);
+  const rollsOf = (run, col) => col.rolls + (run.actRolls || 0) + (has(run, 'watch') ? 2 : 0) + (has(run, 'club') ? 1 : 0) - (cursed(run, 'shakes') ? 2 : 0) - (cursed(run, 'package') ? 1 : 0);
   // ---------- the map: Slay the Spire style. 7 rows of rooms, branching paths, the boss on top ----------
   const ROWS = 7, COLS = 7;
   function genMap(act) {
     const nodes = {}, id = (r, c) => r + '-' + c, edges = [];
     const add = (r, c) => nodes[id(r, c)] = nodes[id(r, c)] || { id: id(r, c), r, c, type: null, next: [] };
     const starts = shuffle([0, 1, 2, 3, 4, 5, 6]);
-    for (let p = 0; p < 6; p++) {
+    for (let p = 0; p < 7; p++) {
       let c = p < 2 ? starts[p] : starts[Math.floor(R() * 7)]; add(0, c);
       for (let r = 0; r < ROWS - 1; r++) {
         const opts = shuffle([-1, 0, 1]).map(d => c + d).filter(x => x >= 0 && x < COLS);
@@ -203,6 +205,9 @@ var RC = (() => {
         add(r + 1, to); const n = nodes[id(r, c)]; if (!n.next.includes(id(r + 1, to))) n.next.push(id(r + 1, to)); c = to;
       }
     }
+    // extra branches: link to a neighbouring room on the next row when it doesn't cross another path
+    for (const n of Object.values(nodes)) { if (n.r >= ROWS - 1 || R() > .45) continue; for (const d of shuffle([-1, 1])) { const to = n.c + d, t = nodes[id(n.r + 1, to)]; if (!t || n.next.includes(t.id)) continue;
+      if (edges.some(([er, a, b]) => er === n.r && ((a < n.c && b > to) || (a > n.c && b < to)))) continue; n.next.push(t.id); edges.push([n.r, n.c, to]); break } }
     const boss = { id: 'boss', r: ROWS, c: 3, type: 'boss', next: [] }; nodes.boss = boss;
     for (const n of Object.values(nodes)) if (n.r === ROWS - 1) n.next = ['boss'];
     // room types: first row collectors, last row Room 412, elites from row 2, no two of the same special in a row
@@ -210,13 +215,13 @@ var RC = (() => {
     const rows = [...Array(ROWS).keys()];
     for (const r of rows) for (const n of Object.values(nodes).filter(n => n.r === r)) {
       if (r === 0) { n.type = 'fight'; continue } if (r === ROWS - 1) { n.type = 'rest'; continue }
-      const bag = []; const w = { fight: 45, event: 24, elite: r >= 2 ? 13 : 0, shop: 10, rest: r >= 2 && r <= ROWS - 3 ? 8 : 0 };
+      const bag = []; const w = { fight: 40, event: 24, elite: r >= 2 ? 13 : 0, shop: 16, rest: r >= 2 && r <= ROWS - 3 ? 8 : 0 };
       for (const [t, k] of Object.entries(w)) for (let i = 0; i < k; i++) bag.push(t);
       let t; for (let tries = 0; tries < 20; tries++) { t = any(bag); if (t === 'fight' || t === 'event' || !parents(n).some(p => p.type === t)) break }
       n.type = t;
     }
     const mid = Object.values(nodes).filter(n => n.r >= 2 && n.r <= ROWS - 2);
-    for (const need of ['elite', 'shop']) if (!mid.some(n => n.type === need)) { const f = mid.filter(n => n.type === 'fight' || n.type === 'event'); if (f.length) any(f).type = need }
+    for (const [need, k] of [['elite', 1], ['shop', 2]]) while (mid.filter(n => n.type === need).length < k) { const f = mid.filter(n => n.type === 'fight' || n.type === 'event'); if (!f.length) break; any(f).type = need }
     return { act, nodes };
   }
   // where you can go from here
@@ -226,7 +231,7 @@ var RC = (() => {
     const A = ACTS[run.act]; if (node.type === 'boss') return { id: A.boss, tier: 'boss' };
     if (node.type === 'elite') { const pool = A.elite.filter(k => !run.faced.includes(k)); return { id: any(pool.length ? pool : A.elite), tier: 'elite' } }
     const tier = run.regs < 3 ? 'easy' : 'hard', pool = A[tier].filter(k => !run.faced.includes(k)), alt = A.hard.filter(k => !run.faced.includes(k));
-    return { id: any(pool.length ? pool : alt.length ? alt : A[tier]), tier };
+    const from = pool.length ? pool : alt.length ? alt : A[tier]; let t = R() * from.reduce((a, k) => a + (PEOPLE[k].rare || 1), 0); for (const k of from) if ((t -= PEOPLE[k].rare || 1) < 0) return { id: k, tier }; return { id: from[0], tier };
   }
   function moveTo(run, id) { run.at = id; return run.map.nodes[id] }
   function newRound(run, id, reward) {
@@ -288,7 +293,7 @@ var RC = (() => {
     const pointMade = !!pt && t === pt, sevenOut = !!pt && t === 7;
     // multipliers
     let base = 0; const byCat = {}; for (const o of pend) if (win(o)) { const w = o.amt * o.pay, c = CAT(o.key); byCat[c] = (byCat[c] || 0) + w; base += w; o.w = w; o.cat = c }
-    const core = o => o.cat !== 'prop' && o.cat !== 'field' && o.cat !== 'ats';
+    const core = o => o.cat === 'line' || o.cat === 'odds' || o.cat === 'place';
     let m = 1; if (rd.fx.markup) m *= 2; if (rd.fx.hot) m *= 1.5; if (has(run, 'lastcall') && rd.n >= rd.N - 4) m *= 1.4; if (has(run, 'opener') && rd.n < 3) m *= 1.4; if (rd.fx.jackpot) m *= rd.fx.jackpot; if (trick === 'double' && t > 7) m *= 2;
     if (has(run, 'coin') && base > 0 && R() < 1 / 8) { m *= 2; lines.push({ t: 'Lucky Coin!', amt: 0 }) }
     const tally = has(run, 'tally') ? 1 + .04 * run.paid : 1;
@@ -387,14 +392,17 @@ var RC = (() => {
     if (!rd) return 'Sit down at a table first.'; if (rd.n >= rd.N) return 'No rolls left at this table.';
     const num = n || (/^h(\d+)$/.exec(k) || [])[1]; if (num && rd.craters.includes(+num) && (k === 'place' || /^h/.test(k))) return num + ' has fallen through the table.';
     if (rd.col.noPlace && k === 'place') return rd.col.name + ' allows no place bets.';
+    if (rd.col.noField && k === 'field') return rd.col.name + ' allows no field bets.';
     if (rd.col.noHard && /^h(4|6|8|10)$/.test(k)) return rd.col.name + ' allows no hardways.';
     if (rd.col.noProps && (k === 'field' || isProp(k, { p: !/^h(4|6|8|10)$/.test(k) && !['pass', 'dp', 'come', 'dc', 'place'].includes(k) }))) return rd.col.name + ' allows no props or field.';
     return null;
   }
   const isProp = (k, zn) => !!(zn && (zn.p || zn.a)) && !/^h(4|6|8|10)$/.test(k) || k === 'field';
   // the table's limits: props and field share a lower limit
-  const limit = (run, rd, k, zn) => k === 'field' && has(run, 'grandpa') ? { max: Math.max(propMax(run, rd.col), M(run, rd.col) / 2), name: 'field limit' } : isProp(k, zn) ? { max: propMax(run, rd.col), name: 'prop limit' } : k === 'place' && has(run, 'press') ? { max: M(run, rd.col) * 2, name: 'place limit' } : { max: M(run, rd.col), name: 'table max' };
+  const limit = (run, rd, k, zn) => k === 'field' && has(run, 'grandpa') ? { max: Math.max(propMax(run, rd.col), M(run, rd.col) / 2), name: 'field limit' } : isProp(k, zn) ? { max: propMax(run, rd.col), name: 'prop limit' } : /^h(4|6|8|10)$/.test(k) ? { max: Math.max(MIN, Math.round(M(run, rd.col) / 2 / 100) * 100), name: 'hardway limit' } : k === 'place' && has(run, 'press') ? { max: M(run, rd.col) * 2, name: 'place limit' } : { max: M(run, rd.col), name: 'table max' };
   const profit = (rd, s) => r2(s.bank + onPlay(s) - rd.start);
+  const RIDE = .04;
+  const minRide = (run, rd, s) => { const m = M(run, rd.col); let need = Math.round((s.bank + onPlay(s)) * RIDE / 100) * 100; if (rd.col.ride) need = Math.max(need, m / 2); return Math.max(MIN, Math.min(need, m * 3)) };
 
   // ---------- charms ----------
   function useCharm(run, rd, s, k, arg) {
@@ -408,7 +416,7 @@ var RC = (() => {
     else if (k === 'hot') rd.fx.hot = 3;
     else if (k === 'quick') { rd.N += 2; }
     else if (k === 'payoff') { rd.quota = r500(rd.quota * .8) }
-    else if (k === 'holy') { const c = run.curses.filter(x => x !== 'marked').pop(); if (!c) return 'No curse for it to lift (it can\'t touch Marked).'; run.curses.splice(run.curses.lastIndexOf(c), 1) }
+    else if (k === 'holy') { const c = run.curses.filter(x => x !== 'marked' && x !== 'package').pop(); if (!c) return 'No curse for it to lift (it can\'t touch Marked).'; run.curses.splice(run.curses.lastIndexOf(c), 1) }
     else if (k === 'iou') { const m = MAX[rd.col.act]; s.bank = r2(s.bank + m); rd.start = r2(rd.start + m); run.extra += 1.2 * m }
     else if (k === 'stall') { const nx = Object.keys(rd.events).map(Number).filter(r => r > rd.n).sort((a, b) => a - b)[0]; if (!nx) return 'No tricks left to stall.'; const v = rd.events[nx]; delete rd.events[nx]; let to = nx + 3; while (rd.events[to]) to++; if (to <= rd.N) rd.events[to] = v }
     else if (k === 'smoke') { if (!rd.craters.length) return 'No craters at this table.'; const bets = new Set(Object.keys(s.place).map(Number).concat(['h4', 'h6', 'h8', 'h10'].filter(h => s.props[h]).map(h => +h.slice(1)))); const free = shuffle([4, 5, 6, 8, 9, 10].filter(n => !bets.has(n))); rd.craters = free.concat(shuffle([4, 5, 6, 8, 9, 10].filter(n => bets.has(n)))).slice(0, rd.craters.length).sort((a, b) => a - b) }
@@ -430,14 +438,18 @@ var RC = (() => {
     if (!out.paid || out.ring) run.misses = (run.misses || 0) + 1;
     if (has(run, 'rainy') && !out.dead && run.bank < 5 * MAX[rd.col.act]) { run.bank = r2(run.bank + MAX[rd.col.act]); out.rainy = MAX[rd.col.act] }
     if (has(run, 'ledger') && !out.dead) { const m = MAX[rd.col.act], i = Math.min(m * .5, Math.max(0, run.bank) * .05); run.bank = r2(run.bank + i); out.interest = r2(i) }
+    for (const q of (run.quests || []).slice()) if (q.id === 'marker' && !out.dead) { const hit = out.paid && !out.ring && made >= 2 * rd.quota; q.left--;
+      if (hit) { run.quests.splice(run.quests.indexOf(q), 1); const k = any(relicPool(run)); if (k) run.relics.push(k); const c = r2(2 * MAX[run.act]); run.bank = r2(run.bank + c); out.quest = `The high roller pays his marker: ${k ? RELICS[k].name + ' and ' : ''}${money(c)}.` }
+      else if (q.left <= 0) { run.quests.splice(run.quests.indexOf(q), 1); const c = BAD.find(x => !run.curses.includes(x)); if (c) run.curses.push(c); out.quest = `You lost the high roller's bet. ${c ? 'He leaves you with ' + CURSES[c].name + '.' : ''}` } }
     if (!out.dead) { run.stage++; out.cash = r2((PRIZE[rd.col.tier] || PRIZE.easy).cash * MAX[rd.col.act]); if (out.paid && !out.ring) run.bank = r2(run.bank + out.cash); else out.cash = 0;
-      if (rd.col.tier === 'boss') { if (run.act >= 3) run.over = 'won'; else { run.act++; run.map = genMap(run.act); run.at = null; run.regs = 0; run.actRolls = 0; out.newAct = run.act } } }
+      if (rd.col.tier === 'boss') { if (run.act >= 3) run.over = 'won'; else { run.act++; run.map = genMap(run.act); run.at = null; run.regs = 0; run.actRolls = 0; run.rep = Math.max(0, (run.rep || 0) - 1); out.newAct = run.act; run.quests = (run.quests || []).filter(q => q.id !== 'marker') } } }
     if (!run.over && run.bank < MIN) run.over = 'broke';
     run.best = Math.max(run.best, run.bank); return out;
   }
 
   // ---------- rewards and the back room ----------
-  const priceOf = (run, cost, act, charm) => Math.round(cost * MAX[act] * (has(run, 'comp') ? .75 : 1) * (charm && has(run, 'sharp') ? .7 : 1) / 500) * 500;
+  const unitOf = (run, act) => Math.max(MAX[act], (run.bank || 0) * .05);
+  const priceOf = (run, cost, act, charm) => Math.round(cost * unitOf(run, act) * (has(run, 'comp') ? .75 : 1) * (charm && has(run, 'sharp') ? .7 : 1) / 500) * 500;
   function reward(run, kind, act) {
     if (PRIZE[kind]) { const P = PRIZE[kind]; return P.pick === 'relic' ? shuffle(relicPool(run)).slice(0, (P.n || 3) + (has(run, 'oldtimer') ? 1 : 0)).map(k => ({ type: 'relic', k })) : reward(run, 'charm', act) }
     if (kind === 'relic') return shuffle(relicPool(run)).slice(0, has(run, 'oldtimer') ? 4 : 3).map(k => ({ type: 'relic', k }));
@@ -451,9 +463,12 @@ var RC = (() => {
       cleanse: priceOf(run, .8, act), act };
   }
   // selling a charm back to Lenny: half what it costs new, no Comp Card discount
-  const sellPrice = (run, k) => Math.max(0, Math.round(CHARMS[k].cost * MAX[run.act] * (has(run, 'pawn') ? 1 : .5) / 500) * 500);
+  const sellPrice = (run, k) => Math.max(0, Math.round(CHARMS[k].cost * unitOf(run, run.act) * (has(run, 'pawn') ? 1 : .5) / 500) * 500);
+  // walking into a back room: Vito's package gets delivered if this is the act he said
+  function deliver(run) { const q = (run.quests || []).find(q => q.id === 'package' && q.act === run.act); if (!q) return null; run.quests.splice(run.quests.indexOf(q), 1); const i = run.curses.indexOf('package'); if (i >= 0) run.curses.splice(i, 1);
+    const k = any(relicPool(run)); if (k) run.relics.push(k); const c = r2(3 * MAX[run.act]); run.bank = r2(run.bank + c); return `Vito is waiting in the back room. He takes the package, doesn't open it, and hands you ${money(c)}${k ? ' and ' + RELICS[k].name : ''}. "Uncle says thanks."` }
   const bargain = run => ({ relic: any(relicPool(run)), curse: any(BAD.filter(k => !cursed(run, k))) });
 
-  return { ALL_RELICS, START, MIN, MAX, TRICKS, PEOPLE, ACTS, CHARMS, RELICS, CURSES, newRun, genMap, choices, encounter, moveTo, PRIZE, ROWS, COLS, any, shuffle, newRound, pick, before, adjust, afterRoll, gate, limit, profit, useCharm, discard, endRound, reward, shop, bargain, tableMax, propMax, quotaOf, rollsOf, slots, has, cursed, priceOf, sellPrice, heatOf, label, sweep, refundCraters, money };
+  return { ALL_RELICS, START, MIN, MAX, TRICKS, PEOPLE, ACTS, CHARMS, RELICS, CURSES, deliver, newRun, genMap, choices, encounter, moveTo, PRIZE, ROWS, COLS, any, shuffle, newRound, pick, before, adjust, afterRoll, gate, limit, profit, useCharm, discard, endRound, reward, shop, bargain, tableMax, propMax, quotaOf, rollsOf, slots, has, cursed, priceOf, sellPrice, heatOf, minRide, unitOf, label, sweep, refundCraters, money };
 })();
 if (typeof module !== 'undefined') module.exports = RC;
