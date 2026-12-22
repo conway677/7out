@@ -39,3 +39,22 @@ Craps roguelike on the 3D retro table from Conway's craps app. Separate artifact
 - Relic tuning: Front Line 3:2 naturals (1.4), Rabbit +25%, Streak +20%/+20% per point, Press = place limit 2x max + place wins +20% + free press (1.4), Cold Table +15% +15% per seven-out at the table (1.2), Contrarian +40%, Grandpa's field takes half-max bets, Yo Fever half max per 11, Prop Master props +40%, June's Photo 20% of max per point, Odds Man 1.4, Tally 1.3, Ledger .7, Silver Tongue .8, Comp .5. Each relic now adds roughly +3 to +9 points of win rate in its own style.
 - Sim bot: odds at the real multiple (pass x s.lim), place bets use the Press limit; sim prints pay% per table; PICK=hard picks the harder collector; G0/G1 env scale beginner's luck.
 - story.js (new): STORY.play(host, panels, done, opts). 10 animated 160x100 pixel scenes (hospital, bills, diner, casino, floor, office, street, phone, chapel, dawn), typed dialogue with nameplate and portrait, act title cards, Skip. Content in rogue-ui.js: INTRO, ACTS, HOSPITAL, BETWEEN (after tables 1,2,4,5,7,8), HELLO (each collector when you sit), BYE (quote on the paid screen), endings.
+
+## Round 5 changes (Dec 22): the loop
+- meta.js (new): persistent loop state in localStorage 'seven-out-meta' (loop, wins, clean wins, true ending, paid, x3, charms used, best bank, deaths/beat/met per collector, unlocked milestones, seen revelations, last run). 13 milestones (UNLOCKS) each open 2-5 items; run.locked = META.lockedItems() keeps them out of every pool. META.wake() builds the start-of-loop story (9:14 PM waiting room, how you died, one new revelation per loop, Lenny). Collectors met 2+ times say AGAIN lines from loop 3. META.ending(): normal win loops back ("AGAIN"); a clean win (no misses) with June's Photo is the true ending (clock reads 9:15). Title shows loop/secrets; "The loop" sheet lists milestones and progress.
+- story.js: waiting / waiting2 scenes (clock at 9:14 / 9:15).
+- rogue-core: 34 new relics, 12 new charms (all wired in pick/adjust/useCharm/endRound/limits). Charm prices re-based (the old test used a $5K act-1 max; it's $2.5K): each charm ~75-80% of its point-on value. Lucky Dice and Deja Vu work twice per run.
+- No early exit (col.ride: Vance, Don): Pay Up hidden, every roll played, bets that went through a roll can't come down (rd.held, ROGUE.ride hook in play.js takeKey/Clear), need half a table max riding to throw.
+- Reputation: paying with half the rolls left = +1 rep, a quarter = +2; quotas x(1 + .12 rep + .04 per relic over 3). Good Rapport halves it.
+- Rebet button is back (index.html no longer hides #prebet); it respects Seven Out limits, prop limit and craters.
+- Back room: prices recomputed on every draw (Comp Card applies right away); sell charms at half price (Pawn Ticket: full).
+- Smoke: fewer, smaller, fainter puffs.
+- Sim: 'come' style, bot uses new charms, coasts under the ride rule. Win rates with the full pool and a random-relic bot: line ~16%, place ~19%, hard ~16%, don't ~9%.
+
+## Round 6 changes (Dec 22): the map
+- Each act is a Slay the Spire style map (RC.genMap): 7 rows x 7 columns, 6 non-crossing paths, boss on top. Row 1 collectors, last row Room 412; elites from row 3, at least one elite and one shop per act. run.act, run.map, run.at, run.path; RC.choices / RC.encounter / RC.moveTo.
+- Collectors by tier: your first 3 regular tables in an act are 'easy', after that 'hard'. Elites have gimmicks and pay a relic pick + 1.5 maxes; bosses pay 4 relic choices + 2 maxes. 18 new characters (PEOPLE). New gimmicks: tax, sevenTax, noPlace, noHard, noProps, creep (quota grows on non-winning rolls), minWin, yo, hardBoost, trick 'wipe'.
+- rogue-events.js (new): 15 ? events with trade-off choices (RC.EVENTS, RC.pickEvent). 12% of ? rooms are an ambush (a collector). run.next {rolls, fix}, run.actRolls, run.slotBonus are event effects.
+- Room 412 is now the rest stop: one choice (lift a curse incl. Marked, lie low: rep -1, pay bills for June's Photo or flowers for a charm). Back room = shop node only.
+- UI: mapScreen/enter/preview/eventScreen/restSite in rogue-ui.js; STORY.mount for event scenes. HUD: Session hidden, money shortened ($54.5K). Felt labels larger (one tag + count badge), BOOSTS sheet, and the bet message names the boosts on that spot (ROGUE.note).
+- Balance (sim walks random paths; bot picks random relics): win line ~19%, place ~22%, hard ~20%, don't ~12%. Pay rates: act-1 easy ~86-92%, hard ~62%, elite ~55%, boss ~60%. Seeking elites doesn't change win rate (risk = reward).

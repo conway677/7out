@@ -4,7 +4,7 @@
 var STORY = (() => {
   const W = 160, H = 100;
   // ---------- tiny 3x5 font for signs ----------
-  const G = {'A': '25755', 'B': '65656', 'C': '34443', 'D': '65556', 'E': '74647', 'F': '74644', 'G': '34553', 'H': '55755', 'I': '72227', 'J': '11152', 'K': '55655', 'L': '44447', 'M': '57755', 'N': '65555', 'O': '25552', 'P': '65644', 'R': '65655', 'S': '34216', 'T': '72222', 'U': '55557', 'V': '55552', 'W': '55775', 'X': '55255', 'Y': '55222', 'Z': '71247', '0': '75557', '1': '26227', '2': '61247', '3': '61216', '4': '55711', '5': '74616', '6': '34652', '7': '71222', '8': '25252', '9': '25316', '$': '27636', ',': '00024', '.': '00002', ' ': '00000', '!': '22202', '-': '00700' };
+  const G = {'A': '25755', 'B': '65656', 'C': '34443', 'D': '65556', 'E': '74647', 'F': '74644', 'G': '34553', 'H': '55755', 'I': '72227', 'J': '11152', 'K': '55655', 'L': '44447', 'M': '57755', 'N': '65555', 'O': '25552', 'P': '65644', 'R': '65655', 'S': '34216', 'T': '72222', 'U': '55557', 'V': '55552', 'W': '55775', 'X': '55255', 'Y': '55222', 'Z': '71247', '0': '75557', '1': '26227', '2': '61247', '3': '61216', '4': '55711', '5': '74616', '6': '34652', '7': '71222', '8': '25252', '9': '25316', '$': '27636', ',': '00024', '.': '00002', ' ': '00000', '!': '22202', '-': '00700', '?': '71202', ':': '02020', '+': '02720', '%': '51245', '/': '11244', 'Q': '25563' };
   function text(g, s, x, y, col, k = 1) {
     g.fillStyle = col; let cx = x;
     for (const ch of s.toUpperCase()) { const c = G[ch] || G[' ']; for (let r = 0; r < 5; r++) { const bits = +c[r]; for (let b = 0; b < 3; b++) if (bits & (4 >> b)) g.fillRect(cx + b * k, y + r * k, k, k) } cx += 4 * k }
@@ -106,6 +106,7 @@ var STORY = (() => {
       if (Math.floor(t * 2) % 2) { P(g, 63, 54, 16, 7, '#d0d4dc'); for (let i = 0; i < 3; i++) P(g, 66 + i * 4, 57 - (Math.floor(t * 6 + i) % 2), 2, 2, '#6a6a7a') }
       g.fillStyle = 'rgba(150,180,255,.06)'; g.fillRect(40, 0, 80, H);
     },
+    waiting(g, t) { waitRoom(g, t, 14) }, waiting2(g, t) { waitRoom(g, t, 15) },
     chapel(g, t) {
       P(g, 0, 0, W, H, '#140c10'); P(g, 60, 6, 40, 50, '#0a0408'); const cols = ['#a02030', '#2050a0', '#c0a020', '#208050'];
       for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) P(g, 62 + x * 9, 8 + y * 9, 8, 8, cols[(x + y) % 4]); P(g, 79, 8, 2, 46, '#0a0408'); P(g, 62, 26, 36, 2, '#0a0408');
@@ -120,6 +121,20 @@ var STORY = (() => {
     }
   };
 
+  function waitRoom(g, t, min) { // the fourth floor waiting room, 9:14 PM
+    P(g, 0, 0, W, H, '#2a3a3a'); P(g, 0, 66, W, 34, '#3a4446'); for (let x = 0; x < W; x += 10) for (let y = 66; y < H; y += 10) P(g, x + ((y / 10) % 2) * 5, y, 5, 5, '#424e50');
+    P(g, 0, 0, W, 6, '#1e2a2a'); for (let x = 10; x < W; x += 50) { const on = !(x === 60 && Math.sin(t * 23) > .7); P(g, x, 6, 30, 2, on ? '#e8fff0' : '#5a6a6a') }
+    P(g, 0, 40, W, 2, '#4a5a5a');
+    const cx = 80, cy = 22; g.fillStyle = '#d8d8cc'; g.beginPath(); g.arc(cx, cy, 11, 0, 7); g.fill(); g.strokeStyle = '#1a1a1a'; g.lineWidth = 1.5; g.stroke();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; P(g, cx + Math.sin(a) * 8.5, cy - Math.cos(a) * 8.5, 1, 1, '#1a1a1a') }
+    const hand = (ang, len, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(ang) * len, cy - Math.cos(ang) * len); g.stroke() };
+    hand((9 + min / 60) / 12 * Math.PI * 2, 5, 1.6, '#1a1a1a'); hand(min / 60 * Math.PI * 2, 8, 1, '#1a1a1a'); const sec = min === 14 ? Math.floor(t) % 60 : Math.floor(t * 1.2) % 60; hand(sec / 60 * Math.PI * 2, 8, .6, '#c02020');
+    P(g, 74, 33, 13, 1, '#6a3a3a'); text(g, min === 14 ? '9:14' : '9:15', 72, 34, '#1a2020');
+    for (let i = 0; i < 5; i++) { const x = 8 + i * 15; P(g, x, 60, 12, 3, '#3a6a8a'); P(g, x, 52, 12, 8, '#2a5a7a'); P(g, x + 1, 63, 1, 7, '#2a2a2a'); P(g, x + 10, 63, 1, 7, '#2a2a2a') }
+    P(g, 120, 28, 26, 42, '#8a1a1a'); P(g, 123, 32, 14, 26, '#0a1a2a'); for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) P(g, 124 + c * 4, 33 + r * 6, 3, 4, ['#ffd24a', '#5ad0ff', '#ff6a5a', '#8aff8a'][(r + c) % 4]); P(g, 139, 36, 4, 8, '#2a2a2a'); P(g, 124, 62, 12, 4, '#0a0a0a');
+    if (Math.floor(t * 1.5) % 2) P(g, 140, 46, 2, 1, '#5aff8a');
+    P(g, 96, 56, 14, 10, '#6a5a3a'); P(g, 98, 54, 3, 3, '#d8d8e0'); P(g, 103, 55, 5, 2, '#e8e0c8');
+  }
   // ---------- the player ----------
   const css = document.createElement('style'); css.textContent = `
   .sto{display:flex;flex-direction:column;justify-content:center;gap:14px;flex:1;min-height:calc(100vh - 40px);cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -159,5 +174,8 @@ var STORY = (() => {
     skip.onclick = e => { e.stopPropagation(); finishAll() };
     show();
   }
-  return { play, SCENES, text };
+  // an animated scene on its own, for event rooms
+  function mount(host, name) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.cssText = 'display:block;width:100%;aspect-ratio:160/100;image-rendering:pixelated'; host.append(cv); const g = cv.getContext('2d'), t0 = performance.now(); let last = 0;
+    const f = now => { if (!cv.isConnected) return; requestAnimationFrame(f); if (now - last < 66) return; last = now; g.imageSmoothingEnabled = false; (SCENES[name] || SCENES.casino)(g, (now - t0) / 1000) }; requestAnimationFrame(f); return cv }
+  return { play, mount, SCENES, text };
 })();

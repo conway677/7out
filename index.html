@@ -36,7 +36,7 @@ html.retro #tabs [aria-selected=true]{background:#ff4444!important;color:#fff!im
 html.retro #call,html.retro #bjsay{border-radius:0!important;background:#1a0a2ee8!important;border:2px solid #ffdd00;color:#ffffff!important;box-shadow:3px 3px 0 #000}
 html.retro .bjs{border-color:#ddc8f0!important;background:#5a3888!important}
 </style>
-<style>#navbar,#tabs,#pnew,#prebet{display:none!important}#menu label:has(#pretro),#menu label:has(#pfelt),#menu label:has(#lfloor),#menu label:has(#lchips),#menu label:has(#ldice),#menu label:has(#plim),#menu label:has(#pm),#menu label:has(#pb),#menu label:has(#pcow){display:none!important}#menu h3:nth-of-type(1),#menu h3:nth-of-type(3){display:none}</style>
+<style>#navbar,#tabs,#pnew{display:none!important}#hud span:nth-of-type(3){display:none!important}#hud span{flex:1 1 0!important;overflow:hidden}#hud b{font-size:17px!important;overflow:hidden;text-overflow:ellipsis}#hud button{font-size:13px!important;padding:0 7px!important}#menu label:has(#pretro),#menu label:has(#pfelt),#menu label:has(#lfloor),#menu label:has(#lchips),#menu label:has(#ldice),#menu label:has(#plim),#menu label:has(#pm),#menu label:has(#pb),#menu label:has(#pcow){display:none!important}#menu h3:nth-of-type(1),#menu h3:nth-of-type(3){display:none}</style>
 </head>
 <body class="playing">
 <div id="upright" aria-live="polite">Turn your phone upright to keep playing.</div>
@@ -195,8 +195,10 @@ var SO_CHIPS={v:[500,1000,2500,5000,25000],c:{500:500,1000:5,2500:25,5000:10,250
 <script src="slots.js"></script>
 <script src="play.js"></script>
 <script src="rogue-core.js"></script>
+<script src="rogue-events.js"></script>
 <script src="sfx.js"></script>
 <script src="story.js"></script>
+<script src="meta.js"></script>
 <script src="rogue-ui.js"></script>
 <script>
 {
