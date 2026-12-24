@@ -59,7 +59,7 @@ html,body{height:100%}html{background:#210d0a}body.playing{background:#210d0a}@m
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;margin:0}#wait[hidden]{display:none}
 @keyframes up{30%{color:#7dff9b;transform:scale(1.18)}}@keyframes down{30%{color:#ff8a8a;transform:scale(.92)}}#hud .up{animation:up .8s}#hud .down{animation:down .8s}#pbank{transform-origin:left}
-#pcam{background:#0004}#pcam[aria-pressed=true]{background:#f8d24a;color:#2c1505;border-color:#f8d24a}#tot svg{width:54px;height:54px;margin-right:8px;vertical-align:6px;filter:drop-shadow(0 4px 5px #000a)}#oddsbox p{font-size:13px;margin:8px 0 0;color:#d9c9a8}#ph{position:absolute;left:4px;top:6px;display:flex;flex-direction:column;gap:3px;pointer-events:none}#ph i{font:700 13px/20px Barlow,sans-serif;width:22px;text-align:center;background:#000a;border-radius:4px;color:#fff}#ph .x{background:#c01f2b}#ph i:first-child{outline:2px solid #f8d24a}
+#pcam{background:#0004}#pcam[aria-pressed=true]{background:#f8d24a;color:#2c1505;border-color:#f8d24a}#tot svg{width:54px;height:54px;margin-right:8px;vertical-align:6px;filter:drop-shadow(0 4px 5px #000a)}#oddsbox p{font-size:13px;margin:8px 0 0;color:#d9c9a8}#ph{position:absolute;left:4px;top:6px;display:flex;flex-direction:column;gap:3px;pointer-events:none}#ph i{font:700 13px/20px Barlow,sans-serif;width:22px;text-align:center;background:#000a;border-radius:4px;color:#fff}#ph .x{background:#c01f2b}#ph .k{position:relative;box-shadow:0 0 0 2px #9a2aff,0 0 6px #9a2aff}#ph .k:after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;background:#9a2aff;border:1px solid #000}#ph .k-cane{box-shadow:0 0 0 2px #ff6a1a,0 0 6px #ff6a1a}#ph .k-cane:after{background:#ff6a1a}#ph .k-double{box-shadow:0 0 0 2px #ffd24a,0 0 6px #ffd24a}#ph .k-double:after{background:#ffd24a}#ph .k-wipe{box-shadow:0 0 0 2px #9aa0b0}.k-roulette{box-shadow:0 0 0 2px #e02a2a,0 0 6px #e02a2a}.k-roulette:after{background:#e02a2a}#ph .k-wipe:after{background:#9aa0b0}#ph i:first-child{outline:2px solid #f8d24a}
 #tot{position:absolute;left:0;right:0;text-align:center;bottom:10px;font:700 80px/1 Besley,Rockwell,serif;color:#fff;text-shadow:0 4px 0 #7a1420,0 6px 18px #000;opacity:0;transform:scale(.5);transition:.22s;pointer-events:none}#tot.show{opacity:1;transform:none}
 #call{position:absolute;left:0;right:0;top:8px;margin:0 auto;width:fit-content;max-width:calc(100% - 76px);padding:6px 14px;border-radius:16px;text-align:center;font-weight:600;font-size:15px;line-height:1.2;background:#160805c4;color:#fff;pointer-events:none;opacity:0;transition:opacity .35s}#call.on{opacity:1;transition-duration:.12s}
 #pctl{background:linear-gradient(#4a2012,#2c110a);border-top:1px solid #c9973f;padding:7px 12px max(8px,calc(env(safe-area-inset-bottom,0px) - 8px))}
@@ -204,6 +204,8 @@ var SO_CHIPS={v:[500,1000,2500,5000,25000],c:{500:500,1000:5,2500:25,5000:10,250
 <script src="rogue-core.js"></script>
 <script src="rogue-events.js"></script>
 <script src="sfx.js"></script>
+<script src="portraits.js"></script>
+<script src="dialogue.js"></script>
 <script src="story.js"></script>
 <script src="meta.js"></script>
 <script src="rogue-ui.js"></script>
